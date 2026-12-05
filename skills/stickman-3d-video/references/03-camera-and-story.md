@@ -1,40 +1,46 @@
-# 03 — 3D Camera Choreography & 5-Act Storytelling Rhythm
+# 03 — Camera Choreography, Framing & Storytelling Rhythm
 
 Module: `src/camera/camera-director.js`
 
-## 5 Signature Camera Moves (From Viral 3D Stickman Breakdown)
+## 9:16 Framing Rules (Mandatory QA Checks)
 
-1. **Slow Push-In / Dolly-In (Character Reaction & Detail):**
-   Keep camera `1.8m–2.6m` away from a 2.5D stickman (never closer than `1.4m` so head + torso + floating icons breathe in 9:16 portrait).
-   ```js
-   dioramaCamera: {
-     startPos: [-2.05, 1.25, 4.45],
-     endPos:   [-2.12, 1.24, 3.45],
-     startLook: [-2.25, 1.05, 1.65],
-     endLook:   [-2.22, 1.12, 1.65],
-     startFov: 38,
-     endFov: 36,
-   }
-   ```
-2. **Continuous Multi-Angle Reveal (1 Take, Zero Hard Cuts):**
-   Use `keyframes` (`at: 0..1` normalized over the beat duration) to pull out → crane up isometric → swoop down low-angle tilt-up:
+- **Wide enough for the set + full cast:** Keep typical action cameras `6.0–9.5m` away from the main subjects (`fov: 40–47`) so the hero architecture (roofline/sky/trees/hero props) and full bodies of characters fit inside the vertical frame without clipping left/right edges.
+- **Never block the frame with a foreground back-view character:** If a character uses `view: 'back'`, keep them offset to one side or keep the camera elevated/wide enough that they do not hide the central props or visitors.
+- **Protect Top & Bottom Safe Zones:**
+  - Top `0–10%`: reserved for `topBadge` (`yFrac: 0.055`).
+  - Upper headroom `16–26%`: reserved for `hudTimeline` counters (`yFrac: 0.21`) — keep character `?`/`!` reaction sprites out of `topBadge`!
+  - Lower `72–84%`: reserved for kinetic outlined captions (`yFrac: 0.78`).
+
+## 5 Signature 3D Camera Moves
+
+`evaluateDioramaCamera(camera, camSpec, u, globalTime)` supports simple 2-point interpolation (`startPos`→`endPos`, `startLook`→`endLook`, `startFov`→`endFov`) plus deterministic subtle handheld drift (`drift: 0.015`), or **multi-keyframe** `keyframes: [{ at, pos, look, fov }, ...]`:
+
+1. **Slow Establishing Push-In:** `startPos: [0, 2.15, 8.6]` → `endPos: [0, 1.95, 7.6]`, `fov: 44 → 42` while introducing the hero set and lead character.
+2. **Pull-Out Reveal (Crowd / Scale):** Start closer on a 1-on-1 interaction (`z: 6.8, fov: 40`) → smoothly pull back & crane up (`z: 9.2, y: 2.4, fov: 46`) as crowd members/props appear.
+3. **3-Keyframe Continuous Orbit Reveal:**
    ```js
    dioramaCamera: {
      keyframes: [
-       { at: 0.00, pos: [-1.15, 1.45, 4.85], look: [-0.45, 1.62, -0.30], fov: 42 },
-       { at: 0.58, pos: [-2.65, 5.15, 5.95], look: [-0.05, 1.15,  0.65], fov: 44 },
-       { at: 1.00, pos: [ 0.58, 0.78, 3.15], look: [-0.05, 2.05,  0.00], fov: 42 },
+       { at: 0.00, pos: [-1.4, 1.75, 7.2], look: [0.0, 1.4, 0.2], fov: 42 },
+       { at: 0.55, pos: [ 1.2, 2.65, 8.4], look: [0.0, 1.3, 0.4], fov: 45 },
+       { at: 1.00, pos: [ 0.2, 1.90, 7.5], look: [0.0, 1.4, 0.2], fov: 43 },
      ],
    }
    ```
-3. **Whip-Pan Across Same 3D Set:** Place two adjacent keyframes `0.15–0.22` apart in `at` shifting `pos` & `look` rapidly between two subjects (e.g., Bu Warni → white wall, or coffee table → giant screen).
-4. **High-Angle Bird's-Eye Establishing:** `y: 4.4–5.3`, `z: 6.5–7.6`, `fov: 43–44` to show geography, crowds, or passage of time.
-5. **Time-Jump Crossfades:** Reserve `fadeIn: 0.25–0.35` / `fadeOut: 0.25–0.35` specifically for time jumps (morning → month later, day → night); use crisp hard cuts (`fadeIn: 0, fadeOut: 0`) within the same scene!
+4. **Whip-Pan Across Same 3D Set:** Place two adjacent keyframes `0.15–0.22` apart in `at` shifting `pos` & `look` rapidly between two subjects.
+5. **Time-Jump Crossfades:** Reserve `fadeIn: 0.25` / `fadeOut: 0.45` for openings, endings, or time jumps; keep crisp cuts (`fadeIn: 0, fadeOut: 0`) inside the same scene.
 
-## 5-Act Viral Short-Form Storytelling Formula (~60–100s)
+## Storytelling Rhythm (Short 15–30s & Full 45–90s)
 
-1. **Act 1 — Mystery Hook (`0–15%`):** Open immediately mid-action with one bizarre contradiction (*"Tiap minggu pagi dia ngecat tembok... tapi bukan tembok dia."*).
-2. **Act 2 — Absurd Escalation (`15–40%`):** Stack 3 concrete mini-consequences (`silau`, `cicak pindah`, `ngukur pakai meteran`) — **every single spoken phrase triggers a literal visual gag**.
-3. **Act 3 — Failed Counter-Move & Resignation (`40–60%`):** Protagonist fights back (`ngecat hijau`) → countered effortlessly (`putih dua lapis`) → gives up (`"Ya udah, cuma cat."`). Plant 1 tiny unexplained detail (`daun pisang diiket rapi`) for the ending callback!
-4. **Act 4 — Logical Plot Twist Reveal (`60–80%`):** Dramatic lighting/time flip (day → glowing night) revealing the clever real motive (`layar nobar` + projector on paint can + `4m × 3m` wall).
-5. **Act 5 — Business Math Payoff & Callback Punchline (`80–100%`):** Rapid escalating HUD math (`50 orang × Rp10.000 = Rp500 RB → Rp1 JT`) + hilarious final callback explaining the tiny detail planted in Act 3 (`biar nggak nutupin gawang`).
+- **No generic openings:** Never start every video with *"Bayangin..."* — start in-medias-res with a concrete action, contradiction, or visual hook in the first 1.5 seconds.
+- **Short Test / Mini-Story (15–30s, 4 Beats):**
+  1. Hook + immediate visual setup (`0–25%`)
+  2. First complication / test customer (`25–45%`)
+  3. Escalation / crowd or twist (`45–70%`)
+  4. Payoff + HUD numbers + punchline (`70–100%`)
+- **Full Story (45–90s, 5 Acts):**
+  1. **Mystery Hook (`0–15%`)**
+  2. **Absurd Escalation (`15–40%`)** — stack concrete visual gags synced to every line
+  3. **Counter-Move & Planted Detail (`40–60%`)**
+  4. **Logical Plot Twist Reveal (`60–80%`)** — day↔night or prop reveal
+  5. **Business Math Payoff & Callback (`80–100%`)**
