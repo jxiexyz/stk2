@@ -4,6 +4,7 @@ import { clamp, lerp, easeInOutCubic, hash1 } from '../src/utils/math.js';
 import { SFXPresetRegistry, BUILTIN_SFX_PRESETS } from '../src/audio/sfx-presets.js';
 import { SFXBusManager, renderSFXTimelineToWav } from '../src/audio/sfx-engine.js';
 import starterEpisode from '../episodes/_starter/episode.js';
+import strangersEpisode from '../episodes/strangers-on-lawn/episode.js';
 import flagshipEpisode from '../episodes/tembok-putih-nobar/episode.js';
 
 test('math utilities are pure and deterministic', () => {
@@ -16,7 +17,7 @@ test('math utilities are pure and deterministic', () => {
 });
 
 test('episode beat timelines are contiguous and valid', () => {
-  for (const ep of [starterEpisode, flagshipEpisode]) {
+  for (const ep of [starterEpisode, strangersEpisode, flagshipEpisode]) {
     assert.ok(ep.duration > 0, `${ep.id} has positive duration`);
     assert.ok(ep.beats.length > 0, `${ep.id} has beats`);
     for (let i = 0; i < ep.beats.length; i++) {
@@ -29,17 +30,24 @@ test('episode beat timelines are contiguous and valid', () => {
   }
 });
 
+test('default starter & showcase episodes use the new suburban-house cartoon stage and topBadge', () => {
+  assert.equal(starterEpisode.stageId, 'suburban-house');
+  assert.equal(strangersEpisode.stageId, 'suburban-house');
+  assert.equal(strangersEpisode.beats[0].topBadge.icon, 'car');
+  assert.equal(strangersEpisode.beats[0].topBadge.sign, '+');
+});
+
 test('procedural SFX timeline renders deterministically without clipping', () => {
   const registry = new SFXPresetRegistry();
   assert.ok(BUILTIN_SFX_PRESETS.length >= 70);
 
   const renderOnce = () => {
     const busManager = new SFXBusManager();
-    busManager.masterVolume = starterEpisode.audio.masterVolume;
+    busManager.masterVolume = strangersEpisode.audio.masterVolume;
     return renderSFXTimelineToWav({
-      events: starterEpisode.audio.events,
-      ambienceTracks: starterEpisode.audio.ambienceTracks,
-      totalDuration: starterEpisode.duration,
+      events: strangersEpisode.audio.events,
+      ambienceTracks: strangersEpisode.audio.ambienceTracks,
+      totalDuration: strangersEpisode.duration,
       registry,
       busManager,
       sampleRate: 22050,

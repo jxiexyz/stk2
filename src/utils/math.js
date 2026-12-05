@@ -29,3 +29,7 @@ export const hash1 = (n) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
   return s - Math.floor(s);
 };
+
+/** Evaluate either a static value or a function(u, localTime, globalTime) with fallback. */
+export const evalField = (val, u, localTime, globalTime, fallback) =>
+  typeof val === 'function' ? val(u, localTime, globalTime) : (val ?? fallback);

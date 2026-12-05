@@ -29,7 +29,9 @@ await cp(srcDir, dstDir, { recursive: true });
 
 const epPath = path.join(dstDir, 'episode.js');
 let code = await readFile(epPath, 'utf8');
-code = code.replace("id: '_starter'", `id: '${slug}'`).replace("title: 'Starter 2.5D Stickman Story'", `title: ${JSON.stringify(title)}`);
+code = code
+  .replace("id: '_starter'", `id: '${slug}'`)
+  .replace("title: 'Starter 2.5D Cartoon Story'", `title: ${JSON.stringify(title)}`);
 await writeFile(epPath, code, 'utf8');
 
 console.log(`Created episodes/${slug}/`);

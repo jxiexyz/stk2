@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { clamp, smoothstep, createStage, OverlayRenderer } from '../src/index.js';
 
 const q = new URLSearchParams(location.search);
-const slug = q.get('episode') || 'tembok-putih-nobar';
+const slug = q.get('episode') || 'strangers-on-lawn';
 const fps = Number(q.get('fps') || 24);
 const W = Number(q.get('w') || 720);
 const H = Number(q.get('h') || 1280);
@@ -15,7 +15,7 @@ const frames = Number(q.get('frames') || Math.round(duration * fps));
 window.__meta = {
   episode: slug,
   title: episode.title || slug,
-  stageId: episode.stageId || 'village-nobar',
+  stageId: episode.stageId || 'suburban-house',
   frames,
   fps,
   width: W,
@@ -39,7 +39,7 @@ window.__ready = (async () => {
   viewport.style.height = `${H}px`;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(episode.background ?? 0x8bc2ed);
+  scene.background = new THREE.Color(episode.background ?? 0xc8aebc);
 
   const camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 120);
   const renderer = new THREE.WebGLRenderer({
@@ -55,7 +55,7 @@ window.__ready = (async () => {
   renderer.domElement.style.height = '100%';
   stageEl.appendChild(renderer.domElement);
 
-  const stage = createStage(episode.stageId || 'village-nobar', scene, renderer, camera);
+  const stage = createStage(episode.stageId || 'suburban-house', scene, renderer, camera);
   const overlay = new OverlayRenderer(overlayCanvas);
   overlay.resize(W, H);
 
@@ -112,13 +112,29 @@ window.__ready = (async () => {
       }
     }
 
+    // Active Top Icon Badge (static beat.topBadge or timed beat.badgeTimeline)
+    let topBadge = null;
+    if (Array.isArray(beat.badgeTimeline)) {
+      for (const b of beat.badgeTimeline) {
+        const bs = b.start ?? 0;
+        const be = b.end ?? beatDur;
+        if (localTime >= bs && localTime < be) {
+          topBadge = { ...b, localTime: Math.max(0, localTime - bs) };
+          break;
+        }
+      }
+    } else if (beat.topBadge) {
+      topBadge = { ...beat.topBadge, localTime };
+    }
+
     stage.evaluateBeat(beat, localTime, t);
     renderer.render(scene, camera);
     overlay.render({
       caption,
       captionLocalTime,
       hudOverlay,
-      vignette: beat.vignette ?? 0.14,
+      topBadge,
+      vignette: beat.vignette ?? 0.12,
       fadeAlpha,
     });
   };
